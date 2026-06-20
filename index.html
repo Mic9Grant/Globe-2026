@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danvion Michael Grant World Wide</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #000;
+      user-select: none;
+    }
+    #loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-family: sans-serif;
+      font-size: 1.2rem;
+      pointer-events: none;
+      z-index: 10;
+    }
+    
+    /* Watermark Style */
+    #watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Arial', sans-serif;
+      font-size: 5vw;
+      font-weight: 900;
+      color: #ffffff;
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 15;
+      text-align: center;
+      width: 100%;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+    
+    /* Distance Label Style (Floating for Drawing) */
+    #distanceLabel {
+      position: absolute;
+      background: rgba(0, 0, 0, 0.85);
+      color: #00ff00;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      font-weight: bold;
+      pointer-events: none;
+      display: none;
+      z-index: 30;
+      border: 1px solid #00ff00;
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+      white-space: nowrap;
+    }
+
+    /* UI Control Styles */
+    #ui-container {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 15px;
+      border-radius: 8px;
+      color: white;
+      font-family: sans-serif;
+      z-index: 20;
+      backdrop-filter: blur(5px);
+      width: 220px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .control-group {
+      margin-bottom: 15px;
+    }
+    #ui-container label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+    
+    /* Range Slider Styles */
+    input[type=range] {
+      width: 100%;
+      cursor: pointer;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    /* Arrow Control Styles */
+    .arrow-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      padding: 2px;
+    }
+    .arrow-btn {
+      background: #444;
+      border: none;
+      color: white;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 2px;
+      font-size: 0.8rem;
+    }
+    .arrow-btn:hover {
+      background: #666;
+    }
+    .arrow-btn:active {
+      background: #333;
+    }
+    .value-display {
+      font-family: monospace;
+      font-size: 0.9rem;
+      width: 60px;
+      text-align: center;
+    }
+
+    /* Toolbox Styles */
+    #toolbox {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 15px;
+      border-radius: 8px;
+      color: white;
+      font-family: sans-serif;
+      z-index: 20;
+      width: 180px;
+      backdrop-filter: blur(5px);
+      border: 1px solid #444;
+      display: block; /* Visible by default */
+    }
+    .toolbox-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-align: center;
+      border-bottom: 1px solid #555;
+      padding-bottom: 5px;
+    }
+    .tool-btn {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 8px;
+      background: #333;
+      border: 1px solid #555;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .tool-btn:hover { background: #444; }
+    .tool-btn.active { background: #007bff; border-color: #0056b3; font-weight: bold; }
+    
+    .button-group { display: flex; gap: 8px; margin: 15px 0; }
+    button {
+      flex: 1;
+      background: #444;
+      color: white;
+      border: 1px solid #666;
+      padding: 8px 0;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+    button:hover { background: #555; }
+    
+    .view-toggle-btn {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #28a745;
+      border-color: #1e7e34;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .view-toggle-btn:hover { background: #218838; }
+
+    /* Legend Styles */
+    .legend {
+      border-top: 1px solid #555;
+      padding-top: 10px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+    .legend-item { display: flex; align-items: center; margin-bottom: 4px; }
+    .legend-marker { width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+    .legend-star { color: orange; font-size: 14px; margin-right: 6px; }
+
+    /* Immersive Mode Toggle Button */
+    #btnMasterToggle {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      border: 1px solid #666;
+      padding: 10px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: sans-serif;
+      font-weight: bold;
+      z-index: 100;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s;
+    }
+    #btnMasterToggle:hover {
+      background: rgba(0, 0, 0, 0.8);
+      transform: scale(1.05);
+    }
+  </style>
+  
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+<div id="loading">Loading Textures...</div>
+
+<!-- Distance Label (Floating) -->
+<div id="distanceLabel">0 mi</div>
+
+<!-- Master Toggle Button -->
+<button id="btnMasterToggle">👁️ Hide UI</button>
+
+<!-- Drawing Toolbox -->
+<div id="toolbox">
+  <div class="toolbox-title">Drawing Tools</div>
+  <button class="tool-btn active" id="toolNav">✋ Navigation</button>
+  <button class="tool-btn" id="toolPan">🖐️ Pan</button>
+  <button class="tool-btn" id="toolPin">📍 Pin Measure</button>
+  <button class="tool-btn" id="toolPencil">✏️ Pencil</button>
+  <button class="tool-btn" id="toolMarker">🖊️ Marker</button>
+  <button class="tool-btn" id="toolEraser">🧹 Eraser</button>
+  <div style="display:flex; justify-content:space-between; margin:10px 0;">
+    <span>Color:</span> <input type="color" id="drawColor" value="#ff0000">
+  </div>
+  <div style="margin-bottom: 10px;">
+    <label>Width: <span id="widthVal">5</span>px</label>
+    <input type="range" id="drawWidth" min="1" max="30" value="5">
+  </div>
+  <button id="btnClearDraw" style="width: 100%; background: #d9534f; border-color: #d43f3a;">Clear Drawings</button>
+</div>
+
+<!-- UI Controls -->
+<div id="ui-container">
+  <!-- View Toggle -->
+  <button id="btnViewMode" class="view-toggle-btn">🌌 Solar System</button>
+
+  <div class="control-group">
+    <label>Simulation Speed</label>
+    <input type="range" id="speedSlider" min="0" max="0.02" step="0.0001" value="0.0005">
+    <div class="arrow-control">
+      <button class="arrow-btn" id="btnSpeedDown">▼</button>
+      <span class="value-display" id="speedDisplay">0.0005</span>
+      <button class="arrow-btn" id="btnSpeedUp">▲</button>
+    </div>
+  </div>
+  
+  <div class="control-group">
+    <label>Zoom Distance</label>
+    <input type="range" id="zoomSlider" min="1.5" max="200" step="0.1" value="4.0">
+    <div class="arrow-control">
+      <button class="arrow-btn" id="btnZoomIn">▼</button> <!-- Zoom In (reduce distance) -->
+      <span class="value-display" id="zoomDisplay">4.0</span>
+      <button class="arrow-btn" id="btnZoomOut">▲</button> <!-- Zoom Out (increase distance) -->
+    </div>
+  </div>
+  
+  <div class="button-group">
+    <button id="btnPlay">Play</button>
+    <button id="btnPause">Pause</button>
+    <button id="btnReverse">Reverse</button>
+  </div>
+
+  <div class="control-group">
+    <button id="btnToggleLabels" style="width: 100%; margin-bottom: 5px;">Hide Labels</button>
+    <button id="btnToggleBorders" style="width: 100%; margin-bottom: 5px;">Hide Borders</button>
+    <button id="btnReset" style="width: 100%; margin-bottom: 5px;">Reset View</button>
+    <button id="btnScreenshot" style="width: 100%; margin-bottom: 10px;">📷 Screenshot</button>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend" id="earthLegend">
+    <div style="font-weight:bold; text-align:center; margin-bottom:8px;">Legend</div>
+    <div class="legend-item"><span class="legend-marker" style="background: purple;"></span> Canaan (Israel/Palestine)</div>
+    <div class="legend-item"><span class="legend-marker" style="background: yellow;"></span> Egypt (Modern Egypt)</div>
+    <div class="legend-item"><span class="legend-marker" style="background: red;"></span> Babylon & Ur (Iraq)</div>
+    <div class="legend-item"><span class="legend-marker" style="background: blue;"></span> Persia (Iran)</div>
+    <div class="legend-item"><span class="legend-star">★</span> Harran (Turkey)</div>
+    <div class="legend-item"><span class="legend-marker" style="background: #FF69B4;"></span> Tourist Attractions</div>
+    <div class="legend-item"><span class="legend-marker" style="background: #FFA500;"></span> Rivers of Eden</div>
+    <div class="legend-item"><span class="legend-marker" style="background: #FFD700;"></span> Garden of Eden</div>
+    <hr style="border:0; border-top:1px solid #555; margin:5px 0;">
+    <div class="legend-item"><span class="legend-marker" style="background: #90EE90;"></span> Africa</div>
+    <div class="legend-item"><span class="legend-marker" style="background: #FFA07A;"></span> South America</div>
+    <div class="legend-item"><span class="legend-marker" style="background: #F0E68C;"></span> Asia</div>
+    <div class="legend-item"><span class="legend-marker" style="background: #ADD8E6;"></span> Europe</div>
+    <div class="legend-item"><span class="legend-marker" style="background: #F08080;"></span> North America</div>
+    <div class="legend-item"><span class="legend-marker" style="background: #7FFFD4;"></span> Oceania</div>
+    <div class="legend-item"><span class="legend-marker" style="background: #87CEFA;"></span> US States (Capitals ★)</div>
+  </div>
+</div>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  // --- GLOBAL VARIABLES ---
+  let viewMode = 'earth'; // 'earth' or 'solar'
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000); // Increased far plane
+  camera.position.set(0, 0, 4); 
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  document.body.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+  controls.enablePan = false; // Disabled by default for simple rotation
+  controls.minDistance = 1.5;
+  controls.maxDistance = 200; // Increased for solar system
+
+  // --- GROUPS ---
+  const earthViewGroup = new THREE.Group();
+  scene.add(earthViewGroup);
+
+  const solarSystemGroup = new THREE.Group();
+  solarSystemGroup.visible = false; // Hidden by default
+  scene.add(solarSystemGroup);
+
+  // --- EARTH VIEW LIGHTING ---
+  const earthAmbientLight = new THREE.AmbientLight(0x404040, 0.5); 
+  earthViewGroup.add(earthAmbientLight);
+
+  const earthSunLight = new THREE.DirectionalLight(0xffffff, 2.5);
+  earthSunLight.position.set(5, 3, 5);
+  earthViewGroup.add(earthSunLight);
+
+  // --- TEXTURE LOADER ---
+  const textureLoader = new THREE.TextureLoader();
+  const loadingEl = document.getElementById('loading');
+  const textureURLs = {
+    map: 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+    specular: 'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_specular_2048.jpg',
+    normal: 'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_normal_2048.jpg',
+    clouds: 'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_clouds_1024.png'
+  };
+  let texturesLoaded = 0;
+  const numTextures = Object.keys(textureURLs).length;
+  const handleLoad = () => { texturesLoaded++; if (texturesLoaded === numTextures) loadingEl.style.display = 'none'; };
+  const earthMap = textureLoader.load(textureURLs.map, handleLoad);
+  const earthSpecular = textureLoader.load(textureURLs.specular, handleLoad);
+  const earthNormal = textureLoader.load(textureURLs.normal, handleLoad);
+  const earthClouds = textureLoader.load(textureURLs.clouds, handleLoad);
+
+  // --- EARTH BUILD ---
+  const earthGeometry = new THREE.SphereGeometry(1, 64, 64);
+  const earthMaterial = new THREE.MeshPhongMaterial({
+    map: earthMap, specularMap: earthSpecular, specular: new THREE.Color('grey'), normalMap: earthNormal, shininess: 15
+  });
+  const earth = new THREE.Mesh(earthGeometry, earthMaterial);
+  earthViewGroup.add(earth);
+
+  // Drawing Mesh (Attached to Earth)
+  const drawingCanvas = document.createElement('canvas');
+  drawingCanvas.width = 2048; drawingCanvas.height = 1024;
+  const ctx = drawingCanvas.getContext('2d');
+  const drawingTexture = new THREE.CanvasTexture(drawingCanvas);
+  drawingTexture.minFilter = THREE.LinearFilter;
+  const drawingMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1.001, 64, 64), 
+    new THREE.MeshBasicMaterial({ map: drawingTexture, transparent: true, side: THREE.DoubleSide })
+  );
+  earth.add(drawingMesh);
+
+  // Pin Objects Group
+  const pinsGroup = new THREE.Group();
+  earth.add(pinsGroup);
+
+  // Country Borders Group
+  const bordersGroup = new THREE.Group();
+  earth.add(bordersGroup);
+
+  // US States Group
+  const usStatesGroup = new THREE.Group();
+  earth.add(usStatesGroup);
+
+  // --- WATERMARK (3D SPRITE) ---
+  function createWatermark() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024; 
+    canvas.height = 1024;
+    const ctx = canvas.getContext('2d');
+    
+    // Config
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 100px Arial, sans-serif';
+    
+    // Add Shadow
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 5;
+
+    // Draw Multiline Text
+    const lines = ["DANVION MICHAEL", "GRANT", "2026"];
+    const lineHeight = 120;
+    const startY = (canvas.height - (lines.length - 1) * lineHeight) / 2;
+
+    lines.forEach((line, i) => {
+        ctx.fillText(line, canvas.width / 2, startY + i * lineHeight);
+    });
+
+    const texture = new THREE.CanvasTexture(canvas);
+    const material = new THREE.SpriteMaterial({ 
+        map: texture, 
+        transparent: true,
+        depthTest: false, // Always on top of earth surface
+        depthWrite: false
+    });
+    const sprite = new THREE.Sprite(material);
+    
+    // Scale to fit inside Earth (Diameter ~2.0)
+    sprite.scale.set(1.8, 1.8, 1);
+    sprite.position.set(0, 0, 0); // Center of Earth
+    
+    earthViewGroup.add(sprite);
+    sprite.renderOrder = 9999;
+  }
+  createWatermark();
+
+  // --- HELPER FOR VECTORS ---
+  function latLonToVector3(lat, lon, radius) {
+    const phi = (90 - lat) * (Math.PI / 180);
+    const theta = (lon + 180) * (Math.PI / 180);
+    const x = -(radius * Math.sin(phi) * Math.cos(theta));
+    const z = (radius * Math.sin(phi) * Math.sin(theta));
+    const y = (radius * Math.cos(phi));
+    return new THREE.Vector3(x, y, z);
+  }
+
+  // --- BORDERS & STATE DRAWING UTILS ---
+  function drawPolygonBorder(coordinates, material, group) {
+      const points = [];
+      coordinates.forEach(coord => {
+          // GeoJSON usually [lon, lat]
+          points.push(latLonToVector3(coord[1], coord[0], 1.002));
+      });
+      const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+      const line = new THREE.Line(lineGeometry, material);
+      group.add(line);
+  }
+
+  // --- LOAD INTERNATIONAL BORDERS ---
+  function loadBorders() {
+    fetch('https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_110m_admin_0_countries.geojson')
+      .then(response => response.json())
+      .then(data => {
+        const material = new THREE.LineBasicMaterial({ color: 0x00ffff, transparent: true, opacity: 0.5 });
+        data.features.forEach(feature => {
+          const geometry = feature.geometry;
+          if (geometry.type === 'Polygon') {
+            drawPolygonBorder(geometry.coordinates[0], material, bordersGroup);
+          } else if (geometry.type === 'MultiPolygon') {
+            geometry.coordinates.forEach(polygon => drawPolygonBorder(polygon[0], material, bordersGroup));
+          }
+        });
+      })
+      .catch(err => console.error("Error loading borders:", err));
+  }
+  loadBorders();
+
+  // --- LOAD US STATES ---
+  function loadUSStates() {
+    fetch('https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_110m_admin_1_states_provinces_lakes.geojson')
+      .then(response => response.json())
+      .then(data => {
+        const usFeatures = data.features.filter(f => f.properties.adm0_a3 === 'USA');
+        const borderMaterial = new THREE.LineBasicMaterial({ color: 0x87CEFA, transparent: true, opacity: 0.6 }); 
+
+        usFeatures.forEach(feature => {
+          const geometry = feature.geometry;
+          const name = feature.properties.name;
+          
+          if (geometry.type === 'Polygon') {
+            drawPolygonBorder(geometry.coordinates[0], borderMaterial, usStatesGroup);
+            addStateLabel(name, geometry.coordinates[0]);
+          } else if (geometry.type === 'MultiPolygon') {
+            geometry.coordinates.forEach(polygon => drawPolygonBorder(polygon[0], borderMaterial, usStatesGroup));
+            if (geometry.coordinates.length > 0) addStateLabel(name, geometry.coordinates[0][0]);
+          }
+        });
+      })
+      .catch(err => console.error("Error loading US states:", err));
+  }
+  
+  function addStateLabel(name, coordinates) {
+      let tLat=0, tLon=0, c=0;
+      coordinates.forEach(pt => { tLon+=pt[0]; tLat+=pt[1]; c++; });
+      if(c>0) {
+          createLabel(name, tLat/c, tLon/c, '#ADD8E6', 0.5); 
+      }
+  }
+  loadUSStates();
+
+  // --- US CAPITALS (50 + DC) ---
+  const usCapitals = [
+    {s:"Alabama",c:"Montgomery",y:32.37,x:-86.30}, {s:"Alaska",c:"Juneau",y:58.30,x:-134.42},
+    {s:"Arizona",c:"Phoenix",y:33.45,x:-112.07}, {s:"Arkansas",c:"Little Rock",y:34.74,x:-92.28},
+    {s:"California",c:"Sacramento",y:38.58,x:-121.49}, {s:"Colorado",c:"Denver",y:39.74,x:-104.99},
+    {s:"Connecticut",c:"Hartford",y:41.76,x:-72.67}, {s:"Delaware",c:"Dover",y:39.15,x:-75.52},
+    {s:"Florida",c:"Tallahassee",y:30.44,x:-84.28}, {s:"Georgia",c:"Atlanta",y:33.74,x:-84.38},
+    {s:"Hawaii",c:"Honolulu",y:21.30,x:-157.85}, {s:"Idaho",c:"Boise",y:43.61,x:-116.20},
+    {s:"Illinois",c:"Springfield",y:39.78,x:-89.65}, {s:"Indiana",c:"Indianapolis",y:39.76,x:-86.15},
+    {s:"Iowa",c:"Des Moines",y:41.60,x:-93.60}, {s:"Kansas",c:"Topeka",y:39.05,x:-95.67},
+    {s:"Kentucky",c:"Frankfort",y:38.20,x:-84.87}, {s:"Louisiana",c:"Baton Rouge",y:30.45,x:-91.18},
+    {s:"Maine",c:"Augusta",y:44.31,x:-69.77}, {s:"Maryland",c:"Annapolis",y:38.97,x:-76.49},
+    {s:"Massachusetts",c:"Boston",y:42.36,x:-71.05}, {s:"Michigan",c:"Lansing",y:42.73,x:-84.55},
+    {s:"Minnesota",c:"Saint Paul",y:44.95,x:-93.08}, {s:"Mississippi",c:"Jackson",y:32.29,x:-90.18},
+    {s:"Missouri",c:"Jefferson City",y:38.57,x:-92.17}, {s:"Montana",c:"Helena",y:46.58,x:-112.02},
+    {s:"Nebraska",c:"Lincoln",y:40.81,x:-96.68}, {s:"Nevada",c:"Carson City",y:39.16,x:-119.76},
+    {s:"New Hampshire",c:"Concord",y:43.20,x:-71.53}, {s:"New Jersey",c:"Trenton",y:40.22,x:-74.75},
+    {s:"New Mexico",c:"Santa Fe",y:35.68,x:-105.93}, {s:"New York",c:"Albany",y:42.65,x:-73.75},
+    {s:"North Carolina",c:"Raleigh",y:35.77,x:-78.63}, {s:"North Dakota",c:"Bismarck",y:46.80,x:-100.78},
+    {s:"Ohio",c:"Columbus",y:39.96,x:-82.99}, {s:"Oklahoma",c:"Oklahoma City",y:35.46,x:-97.51},
+    {s:"Oregon",c:"Salem",y:44.94,x:-123.03}, {s:"Pennsylvania",c:"Harrisburg",y:40.27,x:-76.88},
+    {s:"Rhode Island",c:"Providence",y:41.82,x:-71.41}, {s:"South Carolina",c:"Columbia",y:34.00,x:-81.03},
+    {s:"South Dakota",c:"Pierre",y:44.36,x:-100.35}, {s:"Tennessee",c:"Nashville",y:36.16,x:-86.78},
+    {s:"Texas",c:"Austin",y:30.26,x:-97.74}, {s:"Utah",c:"Salt Lake City",y:40.76,x:-111.89},
+    {s:"Vermont",c:"Montpelier",y:44.26,x:-72.57}, {s:"Virginia",c:"Richmond",y:37.54,x:-77.43},
+    {s:"Washington",c:"Olympia",y:47.03,x:-122.90}, {s:"West Virginia",c:"Charleston",y:38.34,x:-81.63},
+    {s:"Wisconsin",c:"Madison",y:43.07,x:-89.38}, {s:"Wyoming",c:"Cheyenne",y:41.13,x:-104.82},
+    {s:"D.C.",c:"Washington D.C.",y:38.90,x:-77.03}
+  ];
+
+  // Clouds
+  const clouds = new THREE.Mesh(
+    new THREE.SphereGeometry(1.015, 64, 64),
+    new THREE.MeshStandardMaterial({ map: earthClouds, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })
+  );
+  earthViewGroup.add(clouds); // Add to group, not earth, so they rotate independently
+
+  // Atmosphere
+  const atmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(1.1, 64, 64),
+    new THREE.ShaderMaterial({
+      vertexShader: `varying vec3 vNormal; void main() { vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `varying vec3 vNormal; void main() { float intensity = pow(0.6 - dot(vNormal, vec3(0, 0, 1.0)), 4.0); gl_FragColor = vec4(0.3, 0.6, 1.0, 1.0) * intensity * 1.5; }`,
+      blending: THREE.AdditiveBlending, side: THREE.BackSide, transparent: true
+    })
+  );
+  earthViewGroup.add(atmosphere);
+
+  // Stars (Shared Background)
+  const starsGeometry = new THREE.BufferGeometry();
+  const starsCount = 4000;
+  const posArray = new Float32Array(starsCount * 3);
+  for(let i = 0; i < starsCount * 3; i++) posArray[i] = (Math.random() - 0.5) * 200; // Wider spread
+  starsGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+  const starMesh = new THREE.Points(starsGeometry, new THREE.PointsMaterial({ size: 0.1, color: 0xffffff, transparent: true, opacity: 0.8 }));
+  scene.add(starMesh); // Stars are global
+
+  // Labels
+  const labelsGroup = new THREE.Group(); earth.add(labelsGroup);
+  
+  // Region Markers
+  const markersGroup = new THREE.Group(); earth.add(markersGroup);
+  function createRegionMarker(lat, lon, col, r) {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r,32), new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:0.5, side:THREE.DoubleSide, depthWrite:false}));
+    m.position.copy(latLonToVector3(lat,lon,1.005)); m.lookAt(new THREE.Vector3(0,0,0)); markersGroup.add(m);
+  }
+  createRegionMarker(32,35,'purple',0.04); createRegionMarker(27,30,'yellow',0.12);
+  createRegionMarker(32,45,'red',0.08); createRegionMarker(32,53,'blue',0.15);
+  // Star Marker
+  const starShape = new THREE.Shape();
+  for(let i=0; i<10; i++) { const r = i%2===0?1:0.5; const a=(i/10)*Math.PI*2; if(i===0)starShape.moveTo(Math.cos(a)*r,Math.sin(a)*r); else starShape.lineTo(Math.cos(a)*r,Math.sin(a)*r); }
+  const starMarker = new THREE.Mesh(new THREE.ShapeGeometry(starShape), new THREE.MeshBasicMaterial({color:'orange', side:THREE.DoubleSide}));
+  starMarker.position.copy(latLonToVector3(36.8,39,1.01)); starMarker.scale.setScalar(0.03); starMarker.lookAt(new THREE.Vector3(0,0,0)); markersGroup.add(starMarker);
+
+  // --- AFRICA HIGHLIGHT (From User Request) ---
+  const africaRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.45, 0.47, 64),
+    new THREE.MeshBasicMaterial({ color: 0x00ff99, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
+  );
+  africaRing.position.copy(latLonToVector3(2, 20, 1.01)); 
+  africaRing.lookAt(new THREE.Vector3(0,0,0));
+  earth.add(africaRing);
+
+  // --- GARDEN OF EDEN (3D IMAGE) ---
+  const gardenGroup = new THREE.Group();
+  gardenGroup.position.copy(latLonToVector3(31.0, 47.0, 1.0));
+  gardenGroup.lookAt(new THREE.Vector3(0,0,0)); gardenGroup.rotateX(-Math.PI/2);
+  
+  // Standard Palm Trees
+  function createPalmTree() {
+    const g = new THREE.Group();
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.003, 0.04, 5), new THREE.MeshStandardMaterial({ color: 0x8B4513 }));
+    t.position.y = 0.02; g.add(t);
+    const lMat = new THREE.MeshStandardMaterial({ color: 0x228B22, side: THREE.DoubleSide });
+    for(let i=0; i<6; i++) {
+      const l = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.04, 4, 1, true), lMat);
+      l.position.y = 0.035; l.rotation.y = (i/6)*Math.PI*2; l.rotation.x = Math.PI/3; g.add(l);
+    }
+    return g;
+  }
+  for(let i=0; i<5; i++) {
+    const t = createPalmTree(); t.position.set((Math.random()-0.5)*0.02, 0, (Math.random()-0.5)*0.02); t.scale.setScalar(0.8+Math.random()*0.4); gardenGroup.add(t);
+  }
+  
+  // "Tree of Life" - Central Golden Tree
+  const lifeTree = createPalmTree();
+  lifeTree.children[0].material = new THREE.MeshStandardMaterial({ color: 0x8B4513 }); // Trunk
+  lifeTree.children.slice(1).forEach(leaf => {
+      leaf.material = new THREE.MeshStandardMaterial({ color: 0xFFD700, emissive: 0xFFD700, emissiveIntensity: 0.3 }); // Gold Leaves
+  });
+  lifeTree.scale.setScalar(1.5);
+  lifeTree.position.set(0, 0, 0);
+  gardenGroup.add(lifeTree);
+  
+  earth.add(gardenGroup);
+  
+  // Add "Garden of Eden" Label
+  createLabel("Garden of Eden", 31.0, 47.0, '#FFD700', 0.8);
+
+  // --- RIVERS OF EDEN (3D Orange Tubes) ---
+  const rivers = [
+    { name: "Euphrates", path: [[39.0, 39.0], [36.0, 38.0], [34.0, 40.0], [31.0, 47.5]] },
+    { name: "Tigris", path: [[38.5, 39.5], [36.0, 43.0], [32.5, 45.0], [31.0, 47.5]] },
+    { name: "Pishon", path: [[31.0, 47.5], [29.0, 46.0], [25.0, 45.0]] }, // Towards Havilah
+    { name: "Gihon", path: [[31.0, 47.5], [32.0, 48.5], [31.5, 50.0]] }  // Towards Cush
+  ];
+
+  function createRiver(river) {
+     // 1. Initial control points
+     const rawPoints = river.path.map(p => latLonToVector3(p[0], p[1], 1.005));
+     const rawCurve = new THREE.CatmullRomCurve3(rawPoints);
+     
+     // 2. Resample to follow sphere curvature (prevent clipping)
+     const resampledPoints = rawCurve.getPoints(60).map(p => p.setLength(1.005));
+     const smoothCurve = new THREE.CatmullRomCurve3(resampledPoints);
+
+     // 3. Create 3D Tube
+     // path, tubularSegments, radius, radialSegments, closed
+     const tubeGeo = new THREE.TubeGeometry(smoothCurve, 64, 0.003, 8, false);
+     const tubeMat = new THREE.MeshStandardMaterial({ 
+         color: 0xFFA500, 
+         roughness: 0.3,
+         emissive: 0xCC8400,
+         emissiveIntensity: 0.2
+     }); 
+     const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+     earth.add(tubeMesh);
+     
+     // Label for River
+     const midPoint = smoothCurve.getPoint(0.5).setLength(1.04);
+     const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+     ctx.font = 'Bold 20px Arial'; const w = ctx.measureText(river.name).width+10; c.width=w; c.height=24;
+     ctx.font = 'Bold 20px Arial'; ctx.fillStyle='#FFA500'; ctx.fillText(river.name,5,20);
+     const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false, depthWrite:false}));
+     s.scale.set(0.02*(w/24), 0.02, 1);
+     s.position.copy(midPoint);
+     labelsGroup.add(s);
+  }
+  
+  rivers.forEach(createRiver);
+
+
+  function createLabel(txt, lat, lon, col='white', sizeScale=1.0) {
+    const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+    const fontSize = 24 * sizeScale;
+    ctx.font = `Bold ${fontSize}px Arial`; 
+    const w = ctx.measureText(txt).width+10; 
+    c.width=w; c.height=fontSize * 1.4;
+    ctx.font = `Bold ${fontSize}px Arial`; 
+    ctx.fillStyle=col; 
+    ctx.strokeStyle='black'; 
+    ctx.lineWidth=3;
+    ctx.strokeText(txt,5,fontSize); 
+    ctx.fillText(txt,5,fontSize);
+    
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false, depthTest:true}));
+    const baseH = 0.04 * sizeScale;
+    s.scale.set(baseH * (w/c.height), baseH, 1); 
+    s.position.copy(latLonToVector3(lat,lon,1.04)); 
+    labelsGroup.add(s);
+  }
+
+  // --- ADD US CAPITALS ---
+  usCapitals.forEach(cap => {
+      // Add text label
+      createLabel(`★ ${cap.c}`, cap.y, cap.x, '#FFD700', 0.6); // Gold star and text
+      // Add small gold marker for capital
+      createRegionMarker(cap.y, cap.x, '#FFD700', 0.005);
+  });
+
+  const locs = [
+    {n:"USA",y:39,x:-98},{n:"Canada",y:56,x:-106},{n:"Mexico",y:23,x:-102},
+    {n:"Russia",y:60,x:90},{n:"Australia",y:-25,x:133},
+    {n:"UK",y:55,x:-3}
+  ];
+  locs.forEach(l=>createLabel(l.n,l.y,l.x));
+
+  // --- MODERN CITIES (Rest of world) ---
+  const modernCities = [
+    {n:"Rio de Janeiro",y:-22.90,x:-43.17}, {n:"Sao Paulo",y:-23.55,x:-46.63},
+    {n:"Buenos Aires",y:-34.60,x:-58.38}, {n:"Lima",y:-12.04,x:-77.04}, {n:"Bogota",y:4.71,x:-74.07},
+    {n:"Santiago",y:-33.45,x:-70.66}, {n:"Caracas",y:10.48,x:-66.90}, {n:"Quito",y:-0.18,x:-78.46},
+    {n:"Brasilia",y:-15.82,x:-47.92},
+    {n:"London",y:51.50,x:-0.12}, {n:"Paris",y:48.85,x:2.35}, {n:"Berlin",y:52.52,x:13.40},
+    {n:"Moscow",y:55.75,x:37.61}, {n:"Istanbul",y:41.00,x:28.97}, {n:"Rome",y:41.90,x:12.49},
+    {n:"Madrid",y:40.41,x:-3.70}, {n:"Lisbon",y:38.72,x:-9.14}, {n:"Amsterdam",y:52.36,x:4.90},
+    {n:"Stockholm",y:59.33,x:18.06}, {n:"Vienna",y:48.20,x:16.37}, {n:"Athens",y:37.98,x:23.72},
+    {n:"Dublin",y:53.34,x:-6.26}, {n:"Brussels",y:50.85,x:4.35}, {n:"Zurich",y:47.37,x:8.54},
+    {n:"Munich",y:48.13,x:11.58}, {n:"Milan",y:45.46,x:9.19}, {n:"Barcelona",y:41.38,x:2.16},
+    {n:"Prague",y:50.07,x:14.43}, {n:"Warsaw",y:52.22,x:21.01}, {n:"Budapest",y:47.49,x:19.04},
+    {n:"Kiev",y:50.45,x:30.52}, {n:"Oslo",y:59.91,x:10.75}, {n:"Helsinki",y:60.16,x:24.93},
+    {n:"Beijing",y:39.90,x:116.40}, {n:"Shanghai",y:31.23,x:121.47}, {n:"Tokyo",y:35.67,x:139.65},
+    {n:"Mumbai",y:19.07,x:72.87}, {n:"New Delhi",y:28.61,x:77.20}, {n:"Bangkok",y:13.75,x:100.50},
+    {n:"Singapore",y:1.35,x:103.82}, {n:"Seoul",y:37.56,x:126.97}, {n:"Jakarta",y:-6.20,x:106.85},
+    {n:"Manila",y:14.60,x:120.98}, {n:"Hong Kong",y:22.31,x:114.17}, {n:"Tehran",y:35.68,x:51.38},
+    {n:"Dubai",y:25.20,x:55.27}, {n:"Riyadh",y:24.71,x:46.67}, {n:"Karachi",y:24.86,x:67.00},
+    {n:"Kolkata",y:22.57,x:88.36}, {n:"Dhaka",y:23.81,x:90.41}, {n:"Hanoi",y:21.02,x:105.83},
+    {n:"Taipei",y:25.03,x:121.56}, {n:"Osaka",y:34.69,x:135.50}, {n:"Baghdad",y:33.31,x:44.36},
+    {n:"Kuwait City",y:29.37,x:47.97}, {n:"Doha",y:25.28,x:51.53}, {n:"Abu Dhabi",y:24.45,x:54.37},
+    {n:"Beirut",y:33.89,x:35.50}, {n:"Amman",y:31.94,x:35.92},
+    {n:"Cairo",y:30.04,x:31.23}, {n:"Cape Town",y:-33.92,x:18.42}, {n:"Lagos",y:6.52,x:3.38},
+    {n:"Nairobi",y:-1.29,x:36.82}, {n:"Johannesburg",y:-26.20,x:28.04}, {n:"Casablanca",y:33.57,x:-7.59},
+    {n:"Addis Ababa",y:9.03,x:38.74}, {n:"Algiers",y:36.75,x:3.05}, {n:"Tunis",y:36.80,x:10.18},
+    {n:"Khartoum",y:15.50,x:32.55}, {n:"Dakar",y:14.71,x:-17.46}, {n:"Accra",y:5.60,x:-0.18},
+    {n:"Kinshasa",y:-4.44,x:15.26}, {n:"Luanda",y:-8.83,x:13.23}, {n:"Dar es Salaam",y:-6.79,x:39.20},
+    {n:"Sydney",y:-33.86,x:151.20}, {n:"Melbourne",y:-37.81,x:144.96}, {n:"Auckland",y:-36.85,x:174.76},
+    {n:"Brisbane",y:-27.46,x:153.02}, {n:"Perth",y:-31.95,x:115.86}, {n:"Wellington",y:-41.28,x:174.77}
+  ];
+  modernCities.forEach(c => createLabel(c.n, c.y, c.x, '#cccccc'));
+
+  // --- AFRICAN COUNTRIES ---
+  const africanCountries = [
+    {n:"Algeria", y:28.0, x:2.0}, {n:"Egypt", y:26.5, x:30.0}, {n:"Libya", y:26.0, x:17.0},
+    {n:"Morocco", y:31.5, x:-7.0}, {n:"Tunisia", y:34.0, x:9.5}, {n:"Sudan", y:16.0, x:30.0},
+    {n:"Benin", y:9.5, x:2.2}, {n:"Burkina Faso", y:12.0, x:-1.7}, {n:"Cabo Verde", y:16.0, x:-24.0},
+    {n:"Côte d’Ivoire", y:7.6, x:-5.5}, {n:"Gambia", y:13.4, x:-15.5}, {n:"Ghana", y:8.0, x:-1.0},
+    {n:"Guinea", y:10.5, x:-11.0}, {n:"Guinea-Bissau", y:12.0, x:-14.5}, {n:"Liberia", y:6.5, x:-9.5},
+    {n:"Mali", y:17.0, x:-4.0}, {n:"Niger", y:17.0, x:9.0}, {n:"Nigeria", y:9.5, x:8.0},
+    {n:"Senegal", y:14.5, x:-14.5}, {n:"Sierra Leone", y:8.5, x:-12.0}, {n:"Togo", y:8.5, x:1.0},
+    {n:"Cameroon", y:5.0, x:12.0}, {n:"Central African Republic", y:7.0, x:21.0}, {n:"Chad", y:15.0, x:19.0},
+    {n:"Congo", y:-1.0, x:15.0}, {n:"DR Congo", y:-3.0, x:24.0}, {n:"Equatorial Guinea", y:1.5, x:10.5},
+    {n:"Gabon", y:-0.5, x:11.5}, {n:"São Tomé", y:0.2, x:6.5},
+    {n:"Burundi", y:-3.5, x:30.0}, {n:"Comoros", y:-12.0, x:44.0}, {n:"Djibouti", y:11.5, x:42.5},
+    {n:"Eritrea", y:15.5, x:39.0}, {n:"Ethiopia", y:9.0, x:40.0}, {n:"Kenya", y:0.5, x:38.0},
+    {n:"Madagascar", y:-19.0, x:47.0}, {n:"Malawi", y:-13.5, x:34.0}, {n:"Mauritius", y:-20.3, x:57.5},
+    {n:"Mozambique", y:-18.0, x:35.0}, {n:"Rwanda", y:-2.0, x:30.0}, {n:"Seychelles", y:-4.5, x:55.5},
+    {n:"Somalia", y:5.0, x:47.0}, {n:"South Sudan", y:7.5, x:30.0}, {n:"Tanzania", y:-6.0, x:35.0},
+    {n:"Uganda", y:1.5, x:32.0}, {n:"Zambia", y:-14.0, x:28.0}, {n:"Zimbabwe", y:-19.0, x:30.0},
+    {n:"Angola", y:-12.0, x:18.0}, {n:"Botswana", y:-22.0, x:24.0}, {n:"Eswatini", y:-26.5, x:31.5},
+    {n:"Lesotho", y:-29.5, x:28.0}, {n:"Namibia", y:-22.0, x:17.0}, {n:"South Africa", y:-29.0, x:25.0}
+  ];
+  africanCountries.forEach(c => {
+      createLabel(c.n, c.y, c.x, '#90EE90');
+      createRegionMarker(c.y, c.x, '#90EE90', 0.01);
+  });
+
+  // --- SOUTH AMERICAN COUNTRIES ---
+  const southAmericanCountries = [
+    {n:"Argentina", y:-38.4, x:-63.6}, {n:"Bolivia", y:-16.3, x:-63.6}, {n:"Brazil", y:-14.2, x:-51.9},
+    {n:"Chile", y:-35.6, x:-71.5}, {n:"Colombia", y:4.6, x:-74.3}, {n:"Ecuador", y:-1.8, x:-78.2},
+    {n:"Guyana", y:4.9, x:-58.9}, {n:"Paraguay", y:-23.4, x:-58.4}, {n:"Peru", y:-9.2, x:-75.0},
+    {n:"Suriname", y:3.9, x:-56.0}, {n:"Uruguay", y:-32.5, x:-55.8}, {n:"Venezuela", y:6.4, x:-66.6}
+  ];
+  southAmericanCountries.forEach(c => {
+      createLabel(c.n, c.y, c.x, '#FFA07A');
+      createRegionMarker(c.y, c.x, '#FFA07A', 0.01);
+  });
+
+  // --- ASIAN COUNTRIES ---
+  const asianCountries = [
+    {n:"China", y:35.0, x:105.0}, {n:"Japan", y:36.0, x:138.0}, {n:"Mongolia", y:46.0, x:105.0},
+    {n:"North Korea", y:40.0, x:127.0}, {n:"South Korea", y:36.0, x:128.0},
+    {n:"Brunei", y:4.5, x:114.7}, {n:"Cambodia", y:12.5, x:105.0}, {n:"Indonesia", y:-5.0, x:120.0},
+    {n:"Laos", y:18.0, x:105.0}, {n:"Malaysia", y:4.0, x:102.0}, {n:"Myanmar", y:22.0, x:96.0},
+    {n:"Philippines", y:13.0, x:122.0}, {n:"Singapore", y:1.35, x:103.8}, {n:"Thailand", y:15.0, x:100.0},
+    {n:"Timor-Leste", y:-8.8, x:125.7}, {n:"Vietnam", y:16.0, x:108.0},
+    {n:"Afghanistan", y:33.0, x:65.0}, {n:"Bangladesh", y:23.7, x:90.3}, {n:"Bhutan", y:27.5, x:90.5},
+    {n:"India", y:22.0, x:79.0}, {n:"Maldives", y:3.2, x:73.0}, {n:"Nepal", y:28.0, x:84.0},
+    {n:"Pakistan", y:30.0, x:70.0}, {n:"Sri Lanka", y:7.0, x:81.0},
+    {n:"Kazakhstan", y:48.0, x:68.0}, {n:"Kyrgyzstan", y:42.0, x:74.0}, {n:"Tajikistan", y:39.0, x:71.0},
+    {n:"Turkmenistan", y:40.0, x:60.0}, {n:"Uzbekistan", y:41.0, x:64.0},
+    {n:"Armenia", y:40.0, x:45.0}, {n:"Azerbaijan", y:40.5, x:47.5}, {n:"Bahrain", y:26.0, x:50.5},
+    {n:"Cyprus", y:35.0, x:33.0}, {n:"Georgia", y:42.0, x:43.5}, {n:"Iran", y:32.0, x:53.0},
+    {n:"Iraq", y:33.0, x:44.0}, {n:"Israel", y:31.5, x:34.8}, {n:"Jordan", y:31.0, x:36.0},
+    {n:"Kuwait", y:29.5, x:47.5}, {n:"Lebanon", y:33.9, x:35.8}, {n:"Oman", y:21.0, x:57.0},
+    {n:"Qatar", y:25.3, x:51.2}, {n:"Saudi Arabia", y:24.0, x:45.0}, {n:"Syria", y:35.0, x:38.0},
+    {n:"Turkey", y:39.0, x:35.0}, {n:"UAE", y:24.0, x:54.0}, {n:"Yemen", y:15.0, x:48.0},
+    {n:"Palestine", y:31.9, x:35.3}
+  ];
+  asianCountries.forEach(c => {
+      createLabel(c.n, c.y, c.x, '#F0E68C');
+      createRegionMarker(c.y, c.x, '#F0E68C', 0.01);
+  });
+
+  // --- EUROPEAN COUNTRIES ---
+  const europeCountries = [
+    {n:"Albania", y:41.0, x:20.0}, {n:"Austria", y:47.3, x:13.3}, {n:"Belarus", y:53.5, x:28.0},
+    {n:"Belgium", y:50.6, x:4.6}, {n:"Bosnia", y:44.0, x:17.8}, {n:"Bulgaria", y:42.6, x:25.3},
+    {n:"Croatia", y:45.5, x:16.5}, {n:"Czechia", y:49.7, x:15.5}, {n:"Denmark", y:55.9, x:9.8},
+    {n:"Estonia", y:58.7, x:25.5}, {n:"Finland", y:63.2, x:26.5}, {n:"France", y:46.6, x:2.5},
+    {n:"Germany", y:51.0, x:10.0}, {n:"Greece", y:39.3, x:21.7}, {n:"Hungary", y:47.0, x:19.3},
+    {n:"Iceland", y:64.8, x:-18.6}, {n:"Ireland", y:53.2, x:-7.9}, {n:"Italy", y:42.6, x:12.8},
+    {n:"Latvia", y:56.9, x:24.3}, {n:"Lithuania", y:55.3, x:23.9}, {n:"Moldova", y:47.2, x:28.5},
+    {n:"Montenegro", y:42.6, x:19.1}, {n:"Netherlands", y:52.2, x:5.6}, {n:"North Macedonia", y:41.5, x:21.6},
+    {n:"Norway", y:61.1, x:8.3}, {n:"Poland", y:52.1, x:19.3}, {n:"Portugal", y:39.6, x:-8.1},
+    {n:"Romania", y:45.8, x:24.8}, {n:"Russia", y:55.0, x:38.0}, {n:"Serbia", y:44.2, x:20.8},
+    {n:"Slovakia", y:48.7, x:19.5}, {n:"Slovenia", y:46.1, x:14.8}, {n:"Spain", y:39.9, x:-3.6},
+    {n:"Sweden", y:62.0, x:15.0}, {n:"Switzerland", y:46.8, x:8.2}, {n:"Ukraine", y:49.0, x:31.3},
+    {n:"United Kingdom", y:54.0, x:-2.5}
+  ];
+  europeCountries.forEach(c => {
+      createLabel(c.n, c.y, c.x, '#ADD8E6');
+      createRegionMarker(c.y, c.x, '#ADD8E6', 0.01);
+  });
+
+  // --- NORTH AMERICAN COUNTRIES ---
+  const northAmericanCountries = [
+    {n:"Canada", y:58.0, x:-105.0}, {n:"Mexico", y:23.0, x:-102.0},
+    {n:"Belize", y:17.2, x:-88.5}, {n:"Costa Rica", y:9.9, x:-84.0}, {n:"El Salvador", y:13.8, x:-88.9},
+    {n:"Guatemala", y:15.6, x:-90.4}, {n:"Honduras", y:14.8, x:-86.6}, {n:"Nicaragua", y:12.6, x:-85.0},
+    {n:"Panama", y:8.6, x:-80.0},
+    {n:"Cuba", y:22.0, x:-79.5}, {n:"Dominican Rep.", y:18.9, x:-70.4}, {n:"Haiti", y:19.0, x:-72.4},
+    {n:"Jamaica", y:18.1, x:-77.3}, {n:"Bahamas", y:24.4, x:-77.6}
+  ];
+  northAmericanCountries.forEach(c => {
+      createLabel(c.n, c.y, c.x, '#F08080');
+      createRegionMarker(c.y, c.x, '#F08080', 0.01);
+  });
+
+  // --- OCEANIA COUNTRIES & REGIONS ---
+  const oceaniaCountries = [
+    {n:"New Guinea (Island)", y:-4.5, x:141.0}, 
+    {n:"West Papua", y:-4.0, x:135.5},          
+    {n:"Papua New Guinea", y:-6.5, x:146.0},    
+    {n:"New Britain", y:-5.8, x:150.5},         
+    {n:"Australia", y:-25.0, x:134.0}, {n:"New Zealand", y:-41.5, x:173.0},
+    {n:"Fiji", y:-17.8, x:178.0}, {n:"Solomon Islands", y:-9.0, x:160.0},
+    {n:"Vanuatu", y:-16.0, x:167.0}, {n:"New Caledonia", y:-21.3, x:165.5},
+    {n:"Samoa", y:-13.8, x:-172.0}, {n:"Tonga", y:-20.0, x:-175.0},
+    {n:"Kiribati", y:1.5, x:173.0}, {n:"Micronesia", y:7.5, x:150.0},
+    {n:"Marshall Islands", y:7.1, x:171.2}, {n:"Palau", y:7.5, x:134.5}
+  ];
+  oceaniaCountries.forEach(c => {
+      createLabel(c.n, c.y, c.x, '#7FFFD4');
+      createRegionMarker(c.y, c.x, '#7FFFD4', 0.01);
+  });
+
+  const oceans = [
+    {n:"Pacific",y:0,x:-160},{n:"Atlantic",y:0,x:-30},{n:"Indian",y:-20,x:80}
+  ];
+  oceans.forEach(o=>createLabel(o.n,o.y,o.x,'#87CEFA'));
+  const cities = [
+    {n:"Jerusalem",y:31.76,x:35.21},{n:"Babylon",y:32.53,x:44.42},{n:"Memphis",y:29.84,x:31.25}
+  ];
+  cities.forEach(c=>createLabel(c.n,c.y,c.x,'gold'));
+  
+  // --- TOURIST ATTRACTIONS ---
+  const attractions = [
+    {n:"Statue of Liberty",y:40.68,x:-74.04}, {n:"Grand Canyon",y:36.10,x:-112.11}, {n:"Niagara Falls",y:43.09,x:-79.03},
+    {n:"Yellowstone",y:44.42,x:-110.58}, {n:"Machu Picchu",y:-13.16,x:-72.54}, {n:"Christ the Redeemer",y:-22.95,x:-43.21},
+    {n:"Chichen Itza",y:20.68,x:-88.56}, {n:"Banff NP",y:51.49,x:-115.92}, {n:"Galapagos Islands",y:-0.82,x:-91.13},
+    {n:"Iguazu Falls",y:-25.69,x:-54.43},
+    {n:"Eiffel Tower",y:48.85,x:2.29}, {n:"Colosseum",y:41.89,x:12.49}, {n:"Stonehenge",y:51.17,x:-1.82},
+    {n:"Acropolis",y:37.97,x:23.72}, {n:"Sagrada Familia",y:41.40,x:2.17}, {n:"Neuschwanstein",y:47.55,x:10.74},
+    {n:"Louvre",y:48.86,x:2.33}, {n:"St. Basil's",y:55.75,x:37.62}, {n:"Hagia Sophia",y:41.00,x:28.98},
+    {n:"Alhambra",y:37.17,x:-3.58}, {n:"Santorini",y:36.39,x:25.46},
+    {n:"Great Wall",y:40.43,x:116.57}, {n:"Taj Mahal",y:27.17,x:78.04}, {n:"Angkor Wat",y:13.41,x:103.86},
+    {n:"Petra",y:30.32,x:35.44}, {n:"Burj Khalifa",y:25.19,x:55.27}, {n:"Mt. Everest",y:27.98,x:86.92},
+    {n:"Mt. Fuji",y:35.36,x:138.72}, {n:"Forbidden City",y:39.91,x:116.39}, {n:"Bali",y:-8.34,x:115.09},
+    {n:"Kaaba (Mecca)",y:21.42,x:39.82},
+    {n:"Pyramids of Giza",y:29.97,x:31.13}, {n:"Victoria Falls",y:-17.92,x:25.85}, {n:"Mt. Kilimanjaro",y:-3.06,x:37.35},
+    {n:"Opera House",y:-33.85,x:151.21}, {n:"Great Barrier Reef",y:-18.28,x:147.69}, {n:"Uluru",y:-25.34,x:131.03}
+  ];
+  attractions.forEach(a => {
+      createLabel(a.n, a.y, a.x, '#FF69B4');
+      createRegionMarker(a.y, a.x, '#FF69B4', 0.015);
+  });
+
+
+  // --- SOLAR SYSTEM BUILD ---
+  const planets = [];
+  
+  // Sun
+  const sunGeometry = new THREE.SphereGeometry(4, 32, 32);
+  const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffff00 });
+  const sun = new THREE.Mesh(sunGeometry, sunMaterial);
+  solarSystemGroup.add(sun);
+  
+  const solarLight = new THREE.PointLight(0xffffff, 2, 300);
+  sun.add(solarLight);
+
+  function createPlanet(size, color, distance, speed, name) {
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(size, 32, 32),
+      new THREE.MeshStandardMaterial({ color: color, roughness: 0.7 })
+    );
+    const orbitGroup = new THREE.Group(); // Pivot for rotation
+    orbitGroup.add(mesh);
+    solarSystemGroup.add(orbitGroup);
+    
+    mesh.position.x = distance;
+
+    // Orbit Ring
+    const orbitGeo = new THREE.RingGeometry(distance - 0.1, distance + 0.1, 64);
+    const orbitMat = new THREE.MeshBasicMaterial({ color: 0xffffff, opacity: 0.15, transparent: true, side: THREE.DoubleSide });
+    const orbit = new THREE.Mesh(orbitGeo, orbitMat);
+    orbit.rotation.x = Math.PI / 2;
+    solarSystemGroup.add(orbit);
+
+    planets.push({ group: orbitGroup, mesh: mesh, speed: speed, name: name });
+    return mesh;
+  }
+
+  createPlanet(0.4, 0xaaaaaa, 6, 0.02, "Mercury");
+  createPlanet(0.9, 0xffcc00, 9, 0.015, "Venus");
+  const sysEarth = createPlanet(1, 0x2233ff, 13, 0.01, "Earth"); // Simple Earth for solar view
+  
+  // Moon for SysEarth
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), new THREE.MeshStandardMaterial({color:0x888888}));
+  moon.position.x = 2;
+  sysEarth.add(moon);
+
+  createPlanet(0.5, 0xff3300, 17, 0.008, "Mars");
+  createPlanet(3.5, 0xd4a373, 25, 0.005, "Jupiter");
+  
+  const saturn = createPlanet(2.8, 0xe6ccb3, 35, 0.004, "Saturn");
+  // Saturn Rings
+  const ringGeo = new THREE.RingGeometry(3.5, 5.5, 64);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xcfb499, side: THREE.DoubleSide, transparent:true, opacity:0.6 });
+  const rings = new THREE.Mesh(ringGeo, ringMat);
+  rings.rotation.x = Math.PI / 2.2;
+  saturn.add(rings);
+
+  createPlanet(2.0, 0x99ffff, 45, 0.003, "Uranus");
+  createPlanet(1.9, 0x3333ff, 55, 0.002, "Neptune");
+
+
+  // --- LOGIC & UI ---
+  const btnViewMode = document.getElementById('btnViewMode');
+  const toolbox = document.getElementById('toolbox');
+  const earthLegend = document.getElementById('earthLegend');
+  
+  // New Control Elements
+  const btnMasterToggle = document.getElementById('btnMasterToggle');
+  const btnSpeedUp = document.getElementById('btnSpeedUp');
+  const btnSpeedDown = document.getElementById('btnSpeedDown');
+  const speedDisplay = document.getElementById('speedDisplay');
+  const speedSlider = document.getElementById('speedSlider');
+  
+  const btnZoomIn = document.getElementById('btnZoomIn');
+  const btnZoomOut = document.getElementById('btnZoomOut');
+  const zoomDisplay = document.getElementById('zoomDisplay');
+  const zoomSlider = document.getElementById('zoomSlider');
+
+  const btnPlay = document.getElementById('btnPlay');
+  const btnPause = document.getElementById('btnPause');
+  const btnReverse = document.getElementById('btnReverse');
+  const btnReset = document.getElementById('btnReset');
+  const btnScreenshot = document.getElementById('btnScreenshot');
+  const btnToggleLabels = document.getElementById('btnToggleLabels');
+  const btnToggleBorders = document.getElementById('btnToggleBorders');
+  
+  // State Variables
+  let rotationSpeed = 0.0005;
+  let rotationDirection = 1;
+  let isPlaying = true;
+  let currentZoom = 4.0;
+  let moonAngle = 0;
+  
+  // Helper to update displays and sliders
+  function updateDisplays() {
+    speedDisplay.textContent = rotationSpeed.toFixed(4);
+    speedSlider.value = rotationSpeed;
+    
+    zoomDisplay.textContent = currentZoom.toFixed(1);
+    zoomSlider.value = currentZoom;
+  }
+
+  // --- UI TOGGLE LOGIC ---
+  const uiElements = [
+    document.getElementById('ui-container'),
+    document.getElementById('toolbox'),
+    document.getElementById('watermark'),
+    document.getElementById('distanceLabel') // Just in case it's lingering
+  ];
+
+  btnMasterToggle.addEventListener('click', () => {
+    // Check state based on the first element (ui-container)
+    const isHidden = document.getElementById('ui-container').style.display === 'none';
+    const watermarks = document.querySelectorAll('.watermark');
+    
+    if (isHidden) {
+      // SHOW EVERYTHING
+      document.getElementById('ui-container').style.display = 'block';
+      document.getElementById('toolbox').style.display = 'block';
+      // watermarks.forEach(el => el.style.display = 'block'); // Removed HTML watermarks
+      btnMasterToggle.textContent = "👁️ Hide UI";
+    } else {
+      // HIDE EVERYTHING
+      document.getElementById('ui-container').style.display = 'none';
+      document.getElementById('toolbox').style.display = 'none';
+      // watermarks.forEach(el => el.style.display = 'none'); // Removed HTML watermarks
+      document.getElementById('distanceLabel').style.display = 'none';
+      btnMasterToggle.textContent = "👁️ Show UI";
+    }
+  });
+
+  // --- SPEED CONTROLS ---
+  // Slider Listener
+  speedSlider.addEventListener('input', (e) => {
+    rotationSpeed = parseFloat(e.target.value);
+    updateDisplays();
+  });
+
+  // Button Listeners
+  btnSpeedUp.addEventListener('click', () => {
+    rotationSpeed = Math.min(rotationSpeed + 0.0001, 0.02);
+    updateDisplays();
+  });
+
+  btnSpeedDown.addEventListener('click', () => {
+    rotationSpeed = Math.max(rotationSpeed - 0.0001, 0);
+    updateDisplays();
+  });
+
+  // --- ZOOM CONTROLS ---
+  // Slider Listener
+  zoomSlider.addEventListener('input', (e) => {
+    currentZoom = parseFloat(e.target.value);
+    camera.position.setLength(currentZoom);
+    updateDisplays();
+  });
+
+  // Button Listeners (Smaller increments)
+  btnZoomOut.addEventListener('click', () => {
+    // Increase distance
+    const maxZ = viewMode === 'earth' ? 10 : 200;
+    currentZoom = Math.min(currentZoom + 0.1, maxZ);
+    camera.position.setLength(currentZoom);
+    updateDisplays();
+  });
+
+  btnZoomIn.addEventListener('click', () => {
+    // Decrease distance
+    const minZ = 1.5;
+    currentZoom = Math.max(currentZoom - 0.1, minZ);
+    camera.position.setLength(currentZoom);
+    updateDisplays();
+  });
+
+  // View Switcher
+  btnViewMode.addEventListener('click', () => {
+    if (viewMode === 'earth') {
+      // Switch to Solar System
+      viewMode = 'solar';
+      earthViewGroup.visible = false;
+      solarSystemGroup.visible = true;
+      btnViewMode.textContent = "🌍 Earth View";
+      btnViewMode.style.background = "#007bff";
+      
+      // UI adjustments
+      toolbox.style.display = 'none';
+      earthLegend.style.display = 'none';
+      
+      // Camera Reset
+      currentZoom = 60;
+      camera.position.set(0, 40, 60);
+      controls.target.set(0, 0, 0);
+      controls.maxDistance = 200;
+      zoomSlider.max = 200;
+      
+    } else {
+      // Switch to Earth
+      viewMode = 'earth';
+      earthViewGroup.visible = true;
+      solarSystemGroup.visible = false;
+      btnViewMode.textContent = "🌌 Solar System";
+      btnViewMode.style.background = "#28a745";
+      
+      // UI adjustments
+      toolbox.style.display = 'block';
+      earthLegend.style.display = 'block';
+      
+      // Camera Reset
+      currentZoom = 4;
+      camera.position.set(0, 0, 4);
+      controls.target.set(0, 0, 0);
+      controls.maxDistance = 10;
+      zoomSlider.max = 10;
+    }
+    controls.update();
+    updateDisplays();
+  });
+
+  // Standard Logic
+  btnPlay.addEventListener('click', () => isPlaying = true);
+  btnPause.addEventListener('click', () => isPlaying = false);
+  btnReverse.addEventListener('click', () => rotationDirection *= -1);
+
+  btnToggleLabels.addEventListener('click', () => { 
+    labelsGroup.visible = !labelsGroup.visible; 
+    btnToggleLabels.textContent = labelsGroup.visible ? "Hide Labels" : "Show Labels"; 
+  });
+
+  btnToggleBorders.addEventListener('click', () => {
+    bordersGroup.visible = !bordersGroup.visible;
+    usStatesGroup.visible = !usStatesGroup.visible; // Also toggle state borders
+    btnToggleBorders.textContent = bordersGroup.visible ? "Hide Borders" : "Show Borders";
+  });
+  
+  btnReset.addEventListener('click', () => {
+    if(viewMode === 'earth') {
+        currentZoom = 4;
+        camera.position.set(0, 0, 4);
+        earth.rotation.y = 0;
+        clouds.rotation.y = 0;
+        rotationSpeed = 0.0005;
+        rotationDirection = 1;
+        // Clear pins
+        pinsGroup.clear();
+        pins = [];
+    } else {
+        currentZoom = 60;
+        camera.position.set(0, 40, 60);
+        rotationSpeed = 0.0005;
+        rotationDirection = 1;
+    }
+    controls.target.set(0,0,0);
+    controls.update();
+    updateDisplays();
+  });
+
+  btnScreenshot.addEventListener('click', () => {
+    // 1. Render the 3D scene to ensure buffer is fresh
+    renderer.render(scene, camera);
+    
+    // 2. Create a temporary 2D canvas for compositing
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = renderer.domElement.width;
+    tempCanvas.height = renderer.domElement.height;
+    const ctx = tempCanvas.getContext('2d');
+    
+    // 3. Draw the WebGL scene onto the 2D canvas
+    ctx.drawImage(renderer.domElement, 0, 0);
+    
+    // 4. Trigger Download (Watermark is already in 3D scene)
+    const link = document.createElement('a');
+    link.download = viewMode === 'earth' ? 'earth-view.png' : 'solar-system.png';
+    link.href = tempCanvas.toDataURL('image/png');
+    link.click();
+  });
+
+  // Drawing Logic
+  const raycaster = new THREE.Raycaster(); 
+  const mouse = new THREE.Vector2();
+  let isDrawing = false;
+  let lastDrawPointUV = null;
+  let lastDrawPoint3D = null;
+  let strokeDistance = 0;
+  
+  // New Tool Variables
+  const toolNav = document.getElementById('toolNav');
+  const toolPan = document.getElementById('toolPan');
+  const toolPin = document.getElementById('toolPin');
+  const toolPencil = document.getElementById('toolPencil');
+  const toolMarker = document.getElementById('toolMarker');
+  const toolEraser = document.getElementById('toolEraser');
+  const distanceLabel = document.getElementById('distanceLabel');
+  
+  let activeTool = null;
+  
+  // Pin Logic Variables
+  let pins = [];
+  
+  function setActiveTool(t) { 
+      if(viewMode !== 'earth') return; 
+      activeTool = t; 
+      
+      [toolNav,toolPan,toolPin,toolPencil,toolMarker,toolEraser].forEach(b=>b?.classList.remove('active'));
+      
+      // Default settings
+      controls.enablePan = false;
+      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      
+      if(t===null) {
+          toolNav.classList.add('active');
+      }
+      if(t==='pan') {
+          toolPan.classList.add('active');
+          controls.enablePan = true;
+          controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+      }
+      if(t==='pin') toolPin.classList.add('active');
+      if(t==='pencil') toolPencil.classList.add('active');
+      if(t==='marker') toolMarker.classList.add('active');
+      if(t==='eraser') toolEraser.classList.add('active');
+  }
+  
+  toolNav.addEventListener('click',()=>setActiveTool(null));
+  toolPan.addEventListener('click',()=>setActiveTool('pan'));
+  toolPin.addEventListener('click',()=>setActiveTool('pin'));
+  toolPencil.addEventListener('click',()=>setActiveTool('pencil'));
+  toolMarker.addEventListener('click',()=>setActiveTool('marker'));
+  toolEraser.addEventListener('click',()=>setActiveTool('eraser'));
+  
+  document.getElementById('btnClearDraw').addEventListener('click', () => { 
+      ctx.clearRect(0,0,2048,1024); 
+      drawingTexture.needsUpdate = true;
+      // Clear pins
+      pinsGroup.clear();
+      pins = [];
+  });
+
+  function updateDistanceLabel(miles, x, y) {
+      distanceLabel.style.display = 'block';
+      distanceLabel.textContent = Math.round(miles).toLocaleString() + " mi";
+      distanceLabel.style.left = (x + 15) + 'px';
+      distanceLabel.style.top = (y + 15) + 'px';
+  }
+
+  // Helper: Create Pin Marker Mesh
+  function createPinMesh(color) {
+      const g = new THREE.ConeGeometry(0.015, 0.05, 16);
+      g.rotateX(Math.PI/2); // Point outwards
+      const m = new THREE.MeshBasicMaterial({color: color});
+      const mesh = new THREE.Mesh(g, m);
+      return mesh;
+  }
+  
+  // Helper: Create Distance Label Sprite
+  function createPinLabelSprite(miles, pos) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const text = Math.round(miles).toLocaleString() + " mi";
+      ctx.font = 'Bold 30px Arial';
+      const w = ctx.measureText(text).width + 20;
+      canvas.width = w; canvas.height = 40;
+      
+      ctx.fillStyle = "rgba(0,0,0,0.8)";
+      ctx.fillRect(0,0,w,40);
+      ctx.strokeStyle = "#00ff00";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(0,0,w,40);
+      
+      ctx.font = 'Bold 30px Arial';
+      ctx.fillStyle = "#00ff00";
+      ctx.fillText(text, 10, 30);
+      
+      const texture = new THREE.CanvasTexture(canvas);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map: texture, depthTest: false}));
+      sprite.renderOrder = 999;
+      sprite.scale.set(0.05 * (w/40), 0.05, 1);
+      sprite.position.copy(pos).multiplyScalar(1.05); // Float above surface
+      return sprite;
+  }
+
+  // Drawing Event Listeners
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+      // Don't draw if tool is null (Nav) or 'pan'
+      if(viewMode !== 'earth' || !activeTool || activeTool === 'pan') return;
+      
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObject(drawingMesh, false);
+      
+      if(intersects.length > 0) { 
+          // --- PIN TOOL LOGIC ---
+          if (activeTool === 'pin') {
+              const point = intersects[0].point;
+              
+              if (pins.length === 0) {
+                  // Place Pin 1
+                  const p1 = createPinMesh(0x00ff00); // Green
+                  p1.position.copy(point);
+                  p1.lookAt(new THREE.Vector3(0,0,0));
+                  pinsGroup.add(p1);
+                  pins.push(point);
+              } 
+              else if (pins.length === 1) {
+                  // Place Pin 2
+                  const p2 = createPinMesh(0xff0000); // Red
+                  p2.position.copy(point);
+                  p2.lookAt(new THREE.Vector3(0,0,0));
+                  pinsGroup.add(p2);
+                  
+                  // Calculate Distance
+                  const start = pins[0];
+                  const end = point;
+                  const angle = start.angleTo(end);
+                  const dist = angle * 3959;
+                  
+                  // Draw Line (Arc)
+                  const points = [];
+                  const segments = 50;
+                  for(let i=0; i<=segments; i++){
+                     const t = i/segments;
+                     // Slerp interpolation
+                     const p = new THREE.Vector3().lerpVectors(start, end, t).normalize().multiplyScalar(1.005);
+                     points.push(p);
+                  }
+                  const geo = new THREE.BufferGeometry().setFromPoints(points);
+                  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({color: 0x00ff00, linewidth: 2}));
+                  pinsGroup.add(line);
+                  
+                  // Add Label
+                  const mid = new THREE.Vector3().lerpVectors(start, end, 0.5).normalize();
+                  const label = createPinLabelSprite(dist, mid);
+                  pinsGroup.add(label);
+                  
+                  pins.push(point);
+              }
+              else if (pins.length === 2) {
+                  // Reset on 3rd click
+                  pinsGroup.clear();
+                  pins = [];
+                  
+                  // Start new pin 1 immediately
+                  const p1 = createPinMesh(0x00ff00);
+                  p1.position.copy(point);
+                  p1.lookAt(new THREE.Vector3(0,0,0));
+                  pinsGroup.add(p1);
+                  pins.push(point);
+              }
+              return; // Done with pin logic
+          }
+      
+          // --- DRAWING TOOL LOGIC ---
+          isDrawing = true; 
+          controls.enabled = false; 
+          
+          lastDrawPointUV = intersects[0].uv;
+          lastDrawPoint3D = intersects[0].point.clone(); 
+          strokeDistance = 0; 
+          
+          updateDistanceLabel(0, e.clientX, e.clientY);
+      }
+  });
+
+  renderer.domElement.addEventListener('pointermove', (e) => {
+      if(!isDrawing || !activeTool || activeTool === 'pan' || activeTool === 'pin') return;
+      
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObject(drawingMesh, false);
+      
+      if(intersects.length > 0) {
+          const point3D = intersects[0].point;
+          
+          const uv = intersects[0].uv;
+          const x = uv.x * 2048, y = (1-uv.y) * 1024;
+          const lx = lastDrawPointUV.x * 2048, ly = (1-lastDrawPointUV.y) * 1024;
+          
+          // Draw logic
+          if(Math.abs(x-lx)<500) { 
+              ctx.beginPath(); ctx.lineCap='round'; ctx.lineJoin='round';
+              ctx.lineWidth = parseInt(document.getElementById('drawWidth').value) * (activeTool==='marker'?2:1);
+              ctx.strokeStyle = activeTool==='eraser'?'rgba(0,0,0,1)':document.getElementById('drawColor').value;
+              ctx.globalCompositeOperation = activeTool==='eraser'?'destination-out':'source-over';
+              if(activeTool==='marker') ctx.globalAlpha = 0.4; else ctx.globalAlpha = 1.0;
+              ctx.moveTo(lx,ly); ctx.lineTo(x,y); ctx.stroke(); ctx.globalAlpha = 1.0; ctx.globalCompositeOperation='source-over';
+              drawingTexture.needsUpdate = true;
+          }
+          
+          // Distance Calc
+          if (activeTool !== 'eraser') {
+              const v1 = lastDrawPoint3D.clone().normalize();
+              const v2 = point3D.clone().normalize();
+              const angle = v1.angleTo(v2);
+              const stepDist = angle * 3959;
+              strokeDistance += stepDist;
+              updateDistanceLabel(strokeDistance, e.clientX, e.clientY);
+          }
+          
+          lastDrawPointUV = uv;
+          lastDrawPoint3D = point3D.clone();
+      }
+  });
+
+  window.addEventListener('pointerup', () => { 
+      isDrawing = false; 
+      controls.enabled = true; 
+  });
+
+
+  // --- ANIMATION LOOP ---
+  function animate() {
+    requestAnimationFrame(animate);
+    
+    if (controls.enabled) {
+         const dist = camera.position.length();
+         // Sync UI (Only if user is using mouse/touch to zoom, not if using UI)
+         // To prevent jitter, we can check if the value is significantly different
+         if (Math.abs(dist - currentZoom) > 0.1) {
+             currentZoom = dist;
+             zoomDisplay.textContent = currentZoom.toFixed(1);
+             zoomSlider.value = currentZoom;
+         }
+    }
+
+    if (isPlaying && !isDrawing) {
+      if (viewMode === 'earth') {
+        earth.rotation.y += rotationSpeed * rotationDirection;
+        clouds.rotation.y += rotationSpeed * 1.2 * rotationDirection;
+        starMesh.rotation.y -= 0.0001 * rotationDirection;
+      } else {
+        planets.forEach(p => {
+          p.group.rotation.y += p.speed * (rotationSpeed * 500) * rotationDirection; 
+          p.mesh.rotation.y += 0.01 * rotationDirection;
+        });
+        
+        moonAngle += 0.03 * rotationDirection;
+        if(moon) moon.position.set(2 * Math.cos(moonAngle), 0, 2 * Math.sin(moonAngle));
+        
+        starMesh.rotation.y -= 0.0001 * rotationDirection;
+      }
+    }
+    
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+
+</body>
+</html>
